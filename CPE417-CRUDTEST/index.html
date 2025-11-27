@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase CRUD Application</title>
+    <style>
+   * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #E0EAFC, #CFDEF3);
+    padding: 40px 15px;
+}
+
+/* Container ---------------------------------------------------- */
+.container {
+    max-width: 860px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.55);
+    padding: 40px;
+    border-radius: 25px;
+    backdrop-filter: blur(22px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.5);
+}
+
+/* Heading ------------------------------------------------------ */
+h1 {
+    text-align: center;
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #1f2b46;
+    margin-bottom: 25px;
+}
+
+/* Section ------------------------------------------------------ */
+.form-section {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 20px;
+    border: 1px solid #ececec;
+    margin-bottom: 35px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1f2b46;
+    margin-bottom: 18px;
+}
+
+/* Form Group --------------------------------------------------- */
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+    font-size: 0.96rem;
+    color: #333;
+}
+
+input[type="text"],
+input[type="email"] {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #d7d7d7;
+    background: #f9f9f9;
+    font-size: 15px;
+    transition: 0.25s ease;
+}
+
+input:focus {
+    border-color: #4B6CB7;
+    box-shadow: 0 0 0 4px rgba(75,108,183,0.15);
+    outline: none;
+}
+
+/* Buttons ------------------------------------------------------ */
+.btn {
+    padding: 12px 26px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+/* Primary Button with gradient */
+.btn-primary {
+    background: linear-gradient(135deg, #4B6CB7, #182848);
+    color: #fff;
+    letter-spacing: 0.3px;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(75,108,183,0.4);
+}
+
+/* Edit */
+.btn-edit {
+    background: #8EC5FC;
+    color: #fff;
+}
+
+.btn-edit:hover {
+    background: #74b4f8;
+}
+
+/* Delete */
+.btn-delete {
+    background: #FF6B6B;
+    color: #fff;
+}
+
+.btn-delete:hover {
+    background: #e85656;
+}
+
+/* Cancel */
+.btn-cancel {
+    background: #d9d9d9;
+    color: #444;
+}
+
+.btn-cancel:hover {
+    background: #cacaca;
+}
+
+/* Data Card ---------------------------------------------------- */
+.data-item {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0,0,0,0.06);
+    padding: 20px 22px;
+    border-radius: 18px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.25s ease;
+    backdrop-filter: blur(18px);
+}
+
+.data-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* Data text */
+.data-name {
+    color: #1f2b46;
+    font-size: 1.12rem;
+    font-weight: 700;
+}
+
+.data-email {
+    color: #555;
+    font-size: 0.92rem;
+    margin-top: 3px;
+}
+
+/* Alerts ------------------------------------------------------- */
+.success, .error {
+    padding: 15px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    border: 1px solid transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.success {
+    background: #ECFDF5;
+    color: #1B8C4D;
+    border-color: #C8F3D3;
+}
+
+.error {
+    background: #FEEBEC;
+    color: #C73638;
+    border-color: #F7CACA;
+}
+
+.loading {
+    text-align: center;
+    color: #777;
+    padding: 15px;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SUTTHIPHONG's CRUD TEST</h1>
+        <h1>🔥 Firebase CRUD Application 🔥</h1>
+
+
+        <div id="message"></div>
+
+        <div class="form-section">
+            <h2 id="formTitle">➕ เพิ่มข้อมูลใหม่</h2>
+            <form id="dataForm">
+                <input type="hidden" id="docId">
+                <div class="form-group">
+                    <label for="name">ชื่อ (Name) *</label>
+                    <input type="text" id="name" required placeholder="กรอกชื่อ">
+                </div>
+                <div class="form-group">
+                    <label for="email">อีเมล (Email) *</label>
+                    <input type="email" id="email" required placeholder="กรอกอีเมล">
+                </div>
+                <button type="submit" class="btn btn-primary" id="submitBtn">เพิ่มข้อมูล</button>
+                <button type="button" class="btn btn-cancel" id="cancelBtn" style="display:none;">ยกเลิก</button>
+            </form>
+        </div>
+
+        <div class="data-section">
+            <h2>📋 รายการข้อมูลทั้งหมด</h2>
+            <div id="loadingMessage" class="loading">กำลังโหลดข้อมูล...</div>
+            <ul id="dataList" class="data-list"></ul>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        
+        const firebaseConfig = {
+  apiKey: "AIzaSyC2NgG4RliA9TF72X6ve0sWkjn_5s5GXrw",
+  authDomain: "cpe-417-cloudtest.firebaseapp.com",
+  projectId: "cpe-417-cloudtest",
+  storageBucket: "cpe-417-cloudtest.firebasestorage.app",
+  messagingSenderId: "91776208602",
+  appId: "1:91776208602:web:f51d4a1742bfe534b45fe3",
+  measurementId: "G-1V7P8G7VTT"
+};
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const collectionName = 'users';
+
+        // DOM Elements
+        const dataForm = document.getElementById('dataForm');
+        const dataList = document.getElementById('dataList');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const messageDiv = document.getElementById('message');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const docIdInput = document.getElementById('docId');
+
+        let isEditMode = false;
+
+        // Show message
+        function showMessage(message, type = 'success') {
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // CREATE - เพิ่มข้อมูล
+        async function createData(name, email) {
+            try {
+                await addDoc(collection(db, collectionName), {
+                    name: name,
+                    email: email,
+                    createdAt: new Date()
+                });
+                showMessage('✅ เพิ่มข้อมูลสำเร็จ!', 'success');
+                dataForm.reset();
+            } catch (error) {
+                showMessage('❌ เกิดข้อผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        // READ - อ่านข้อมูล (Real-time)
+        function readData() {
+            onSnapshot(collection(db, collectionName), (snapshot) => {
+                loadingMessage.style.display = 'none';
+                dataList.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    dataList.innerHTML = '<li style="text-align:center; padding:20px; color:#999;">ไม่มีข้อมูล</li>';
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const li = document.createElement('li');
+                    li.className = 'data-item';
+                    li.innerHTML = `
+                        <div class="data-info">
+                            <div class="data-name">${data.name}</div>
+                            <div class="data-email">📧 ${data.email}</div>
+                        </div>
+                        <div class="data-actions">
+                            <button class="btn btn-edit" onclick="editData('${doc.id}', '${data.name}', '${data.email}')">แก้ไข</button>
+                            <button class="btn btn-delete" onclick="deleteData('${doc.id}')">ลบ</button>
+                        </div>
+                    `;
+                    dataList.appendChild(li);
+                });
+            });
+        }
+
+        // UPDATE - แก้ไขข้อมูล
+        window.editData = function(id, name, email) {
+            isEditMode = true;
+            docIdInput.value = id;
+            nameInput.value = name;
+            emailInput.value = email;
+            formTitle.textContent = '✏️ แก้ไขข้อมูล';
+            submitBtn.textContent = 'บันทึกการแก้ไข';
+            cancelBtn.style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        async function updateData(id, name, email) {
+            try {
+                const docRef = doc(db, collectionName, id);
+                await updateDoc(docRef, {
+                    name: name,
+                    email: email,
+                    updatedAt: new Date()
+                });
+                showMessage('✅ แก้ไขข้อมูลสำเร็จ!', 'success');
+                resetForm();
+            } catch (error) {
+                showMessage('❌ เกิดข้อผิดพลาด: ' + error.message, 'error');
+            }
+        }
+
+        // DELETE - ลบข้อมูล
+        window.deleteData = async function(id) {
+            if (confirm('คุณต้องการลบข้อมูลนี้หรือไม่?')) {
+                try {
+                    await deleteDoc(doc(db, collectionName, id));
+                    showMessage('✅ ลบข้อมูลสำเร็จ!', 'success');
+                } catch (error) {
+                    showMessage('❌ เกิดข้อผิดพลาด: ' + error.message, 'error');
+                }
+            }
+        };
+
+        // Reset form
+        function resetForm() {
+            isEditMode = false;
+            dataForm.reset();
+            docIdInput.value = '';
+            formTitle.textContent = '➕ เพิ่มข้อมูลใหม่';
+            submitBtn.textContent = 'เพิ่มข้อมูล';
+            cancelBtn.style.display = 'none';
+        }
+
+        // Form submit handler
+        dataForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const docId = docIdInput.value;
+
+            if (isEditMode && docId) {
+                await updateData(docId, name, email);
+            } else {
+                await createData(name, email);
+            }
+        });
+
+        // Cancel button handler
+        cancelBtn.addEventListener('click', resetForm);
+
+        // Initialize - Load data
+        readData();
+    </script>
+</body>
+</html>
